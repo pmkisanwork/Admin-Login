@@ -158,9 +158,240 @@ tr:hover td { background:#f9fdf9; }
 
 @media(max-width:900px) { .form-grid { grid-template-columns:1fr 1fr; } }
 @media(max-width:600px) { .form-grid { grid-template-columns:1fr; } .header-right .stat-pill { display:none; } .search-bar { width:100%; } }
+
+/* ── PDF UPLOAD ── */
+.pdf-card { background:var(--card); border-radius:18px; padding:28px; box-shadow:0 4px 20px rgba(0,0,0,0.07); border:1px solid var(--border); margin-bottom:20px; }
+.pdf-card h2 { font-family:'Baloo Bhai 2',cursive; font-size:17px; color:var(--g1); margin-bottom:22px; display:flex; align-items:center; gap:8px; border-bottom:2px solid #e8f5e9; padding-bottom:12px; }
+.pdf-drop-zone {
+  border:2.5px dashed var(--g3); border-radius:14px; padding:42px 24px;
+  text-align:center; background:#f6fdf6; cursor:pointer;
+  transition:all 0.2s; position:relative; margin-bottom:18px;
+}
+.pdf-drop-zone:hover, .pdf-drop-zone.dragover { background:#e8f5e9; border-color:var(--g1); }
+.pdf-drop-zone .drop-icon { font-size:48px; margin-bottom:10px; }
+.pdf-drop-zone p { font-size:15px; color:var(--g2); font-weight:600; margin-bottom:6px; }
+.pdf-drop-zone small { font-size:12px; color:var(--muted); }
+.pdf-drop-zone input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+.pdf-meta-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+.pdf-preview-bar {
+  background:#f0f4f0; border-radius:10px; padding:12px 16px;
+  display:none; align-items:center; gap:12px; margin-bottom:16px;
+  border:1px solid var(--border);
+}
+.pdf-preview-bar.show { display:flex; }
+.pdf-preview-bar .pdf-icon { font-size:28px; flex-shrink:0; }
+.pdf-preview-bar .pdf-info { flex:1; }
+.pdf-preview-bar .pdf-info strong { font-size:14px; color:var(--g1); display:block; }
+.pdf-preview-bar .pdf-info span { font-size:12px; color:var(--muted); }
+.pdf-preview-bar .remove-file { cursor:pointer; font-size:20px; color:#c62828; flex-shrink:0; }
+.upload-progress { display:none; margin-bottom:14px; }
+.upload-progress label { font-size:12px; color:var(--muted); font-weight:600; margin-bottom:5px; display:block; }
+.progress-bar-wrap { background:#e0e0e0; border-radius:10px; height:10px; overflow:hidden; }
+.progress-bar-fill { height:10px; background:linear-gradient(90deg,var(--g3),var(--g4)); border-radius:10px; width:0%; transition:width 0.3s ease; }
+.btn-upload { width:100%; padding:14px; background:linear-gradient(135deg,#1565c0,#0d47a1); color:white; border:none; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; font-family:'Noto Sans',sans-serif; transition:transform 0.1s; display:flex; align-items:center; justify-content:center; gap:8px; }
+.btn-upload:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(21,101,192,0.3); }
+.btn-upload:disabled { background:#bdbdbd; cursor:not-allowed; transform:none; box-shadow:none; }
+
+/* PDF LIST */
+.pdf-list-card { background:var(--card); border-radius:18px; padding:24px; box-shadow:0 4px 20px rgba(0,0,0,0.07); border:1px solid var(--border); }
+.pdf-list-card h2 { font-family:'Baloo Bhai 2',cursive; font-size:17px; color:var(--g1); margin-bottom:18px; display:flex; align-items:center; gap:8px; border-bottom:2px solid #e8f5e9; padding-bottom:12px; }
+.pdf-list { display:flex; flex-direction:column; gap:10px; }
+.pdf-item {
+  display:flex; align-items:center; gap:14px; padding:14px 16px;
+  background:#f6fdf6; border-radius:12px; border:1px solid var(--border);
+  transition:background 0.2s;
+}
+.pdf-item:hover { background:#e8f5e9; }
+.pdf-item .pi-icon { font-size:30px; flex-shrink:0; }
+.pdf-item .pi-info { flex:1; min-width:0; }
+.pdf-item .pi-info strong { font-size:14px; color:var(--g1); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pdf-item .pi-info span { font-size:11px; color:var(--muted); }
+.pdf-item .pi-tag { font-size:11px; font-weight:700; background:#e3f2fd; color:#1565c0; border-radius:8px; padding:3px 9px; white-space:nowrap; }
+.pdf-item .pi-actions { display:flex; gap:6px; flex-shrink:0; }
+.btn-view-pdf { background:#e3f2fd; color:#1565c0; border:none; border-radius:6px; padding:6px 12px; font-size:12px; cursor:pointer; font-family:'Noto Sans',sans-serif; font-weight:600; text-decoration:none; }
+.btn-del-pdf { background:#ffebee; color:#c62828; border:none; border-radius:6px; padding:6px 10px; font-size:12px; cursor:pointer; }
+.pdf-empty { text-align:center; padding:40px; color:var(--muted); font-size:14px; }
+.pdf-toast { display:none; background:#e3f2fd; border:1px solid #90caf9; border-radius:10px; padding:12px 16px; margin-top:14px; font-size:14px; color:#1565c0; font-weight:600; animation:fadeIn 0.3s ease; }
+
+/* ── OTP OVERLAY ── */
+.otp-overlay {
+  display:none; position:fixed; inset:0; z-index:99999;
+  background:rgba(0,0,0,0.85); backdrop-filter:blur(12px);
+  align-items:center; justify-content:center; padding:20px;
+}
+.otp-overlay.show { display:flex; }
+@keyframes otpSlide { from{opacity:0;transform:translateY(30px) scale(0.95)} to{opacity:1;transform:translateY(0) scale(1)} }
+.otp-box {
+  background:#fff;
+  border-radius:28px; padding:0;
+  width:100%; max-width:420px; text-align:center;
+  box-shadow:0 32px 100px rgba(0,0,0,0.6);
+  animation:otpSlide 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+  overflow:hidden;
+}
+.otp-header {
+  background:linear-gradient(135deg,#0d3b1e,#2e7d32);
+  padding:28px 32px 24px;
+  position:relative;
+}
+.otp-lock-icon {
+  width:64px; height:64px; background:rgba(255,208,86,0.2);
+  border:3px solid rgba(255,208,86,0.5); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:28px; margin:0 auto 12px;
+  box-shadow:0 0 0 8px rgba(255,208,86,0.1);
+}
+.otp-header h2 { font-family:'Baloo Bhai 2',cursive; font-size:1.5rem; color:#ffd056; margin-bottom:4px; }
+.otp-header p { font-size:0.8rem; color:rgba(255,255,255,0.6); }
+.otp-email-chip {
+  display:inline-flex; align-items:center; gap:6px;
+  background:rgba(255,208,86,0.15); border:1px solid rgba(255,208,86,0.35);
+  border-radius:20px; padding:5px 14px; margin-top:10px;
+  font-size:0.76rem; color:#ffd056; font-weight:700;
+}
+.otp-body { padding:28px 28px 24px; }
+.otp-inputs {
+  display:flex; gap:10px; justify-content:center; margin-bottom:20px;
+}
+.otp-input {
+  width:50px; height:58px; text-align:center;
+  font-size:1.6rem; font-weight:800;
+  border:2.5px solid #e0e0e0;
+  border-radius:14px; background:#f8f9fa;
+  color:#1b5e20; outline:none;
+  font-family:'Noto Sans',sans-serif;
+  transition:all 0.2s;
+  caret-color:transparent;
+}
+.otp-input:focus {
+  border-color:#2e7d32;
+  background:#f0faf0;
+  box-shadow:0 0 0 4px rgba(46,125,50,0.15);
+  transform:scale(1.08);
+}
+.otp-input.filled {
+  border-color:#2e7d32;
+  background:linear-gradient(135deg,#e8f5e9,#f1f8e9);
+  color:#1b5e20;
+}
+.otp-input.error-shake {
+  border-color:#e53935;
+  background:#fff5f5;
+  animation:shake 0.4s ease;
+}
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)} }
+.otp-progress {
+  display:flex; gap:6px; justify-content:center; margin-bottom:18px;
+}
+.otp-dot {
+  width:8px; height:8px; border-radius:50%;
+  background:#e0e0e0; transition:all 0.3s;
+}
+.otp-dot.active { background:#2e7d32; transform:scale(1.3); }
+.otp-timer-wrap {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  background:#f8f9fa; border-radius:12px; padding:10px 16px;
+  margin-bottom:20px;
+}
+.otp-timer-circle {
+  width:38px; height:38px; border-radius:50%;
+  background:linear-gradient(135deg,#e8f5e9,#c8e6c9);
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.7rem; font-weight:800; color:#1b5e20;
+  border:2px solid #a5d6a7;
+}
+.otp-timer-text { font-size:0.8rem; color:#666; }
+.otp-timer-text strong { color:#1b5e20; font-size:0.9rem; }
+.otp-err {
+  display:none; background:#fff5f5; border:1.5px solid #ffcdd2;
+  border-radius:10px; padding:10px 14px; font-size:0.78rem;
+  color:#c62828; margin-bottom:16px; font-weight:600;
+}
+.otp-verify-btn {
+  width:100%; padding:14px;
+  background:linear-gradient(135deg,#43a047,#1b5e20);
+  border:none; border-radius:14px; color:#fff; font-size:1rem;
+  font-weight:700; cursor:pointer; font-family:'Noto Sans',sans-serif;
+  box-shadow:0 8px 24px rgba(27,94,32,0.4); margin-bottom:10px;
+  transition:all 0.25s; letter-spacing:0.5px;
+}
+.otp-verify-btn:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(27,94,32,0.5); }
+.otp-verify-btn:active { transform:translateY(0); }
+.otp-back-btn {
+  width:100%; padding:11px; background:#f5f5f5;
+  border:1.5px solid #e0e0e0; border-radius:14px;
+  color:#888; font-size:0.85rem; cursor:pointer;
+  font-family:'Noto Sans',sans-serif; margin-bottom:16px;
+  transition:all 0.2s;
+}
+.otp-back-btn:hover { background:#eeeeee; color:#555; }
+.otp-resend-row { font-size:0.78rem; color:#999; }
+.otp-resend-row button {
+  background:none; border:none; color:#2e7d32; font-weight:700;
+  cursor:pointer; font-size:0.78rem; font-family:'Noto Sans',sans-serif;
+  text-decoration:underline;
+}
+.otp-resend-row button:disabled { color:#bbb; cursor:not-allowed; text-decoration:none; }
+.otp-footer-note {
+  background:#f0faf0; border-top:1px solid #e8f5e9;
+  padding:12px 20px; font-size:0.72rem; color:#6b7f6b;
+  display:flex; align-items:center; gap:8px;
+}
 </style>
 </head>
 <body>
+
+<!-- EmailJS -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<!-- ── OTP OVERLAY ── -->
+<div class="otp-overlay" id="otpOverlay">
+  <div class="otp-box">
+    <!-- Header -->
+    <div class="otp-header">
+      <div class="otp-lock-icon">🔐</div>
+      <h2>OTP Verification</h2>
+      <p>Admin ke email par 6-digit code bheja gaya</p>
+      <div class="otp-email-chip">📧 shivamgupta18@zohomail.in</div>
+    </div>
+    <!-- Body -->
+    <div class="otp-body">
+      <!-- Progress dots -->
+      <div class="otp-progress">
+        <div class="otp-dot" id="od1"></div>
+        <div class="otp-dot" id="od2"></div>
+        <div class="otp-dot" id="od3"></div>
+        <div class="otp-dot" id="od4"></div>
+        <div class="otp-dot" id="od5"></div>
+        <div class="otp-dot" id="od6"></div>
+      </div>
+      <!-- OTP Inputs -->
+      <div class="otp-inputs" id="otpInputsRow">
+        <input class="otp-input" id="oi1" type="tel" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+        <input class="otp-input" id="oi2" type="tel" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+        <input class="otp-input" id="oi3" type="tel" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+        <input class="otp-input" id="oi4" type="tel" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+        <input class="otp-input" id="oi5" type="tel" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+        <input class="otp-input" id="oi6" type="tel" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+      </div>
+      <!-- Error -->
+      <div class="otp-err" id="otpErr">❌ Galat OTP! Dobara try karein</div>
+      <!-- Timer -->
+      <div class="otp-timer-wrap">
+        <div class="otp-timer-circle" id="otpCountdown">2:00</div>
+        <div class="otp-timer-text" id="otpTimer">OTP <strong>2 minutes</strong> mein expire hoga</div>
+      </div>
+      <!-- Buttons -->
+      <button class="otp-verify-btn" onclick="verifyAdminOtp()">✅ Verify & Login</button>
+      <button class="otp-back-btn" onclick="closeOtpOverlay()">← Wapas Login Par Jaayein</button>
+      <div class="otp-resend-row">OTP nahi aaya? &nbsp;<button id="resendBtn" onclick="resendAdminOtp()" disabled>🔄 Resend OTP</button></div>
+    </div>
+    <!-- Footer -->
+    <div class="otp-footer-note">
+      📩 Inbox ya spam folder check karein &nbsp;|&nbsp; OTP 2 min valid hai
+    </div>
+  </div>
+</div>
 
 <!-- ── LOGIN OVERLAY ── -->
 <div class="login-overlay" id="loginOverlay">
@@ -219,6 +450,7 @@ tr:hover td { background:#f9fdf9; }
     <button class="tab-btn active" onclick="switchTab('add')" id="tab-add">➕ Farmer Add / Edit</button>
     <button class="tab-btn" onclick="switchTab('records')" id="tab-records">📋 Saare Records</button>
     <button class="tab-btn" onclick="switchTab('stats')" id="tab-stats">📊 Statistics</button>
+    <button class="tab-btn" onclick="switchTab('pdf')" id="tab-pdf">📄 PDF Upload</button>
   </div>
 </div>
 
@@ -342,11 +574,78 @@ tr:hover td { background:#f9fdf9; }
     </div>
   </div>
 
+  <!-- PDF UPLOAD TAB -->
+  <div class="tab-content" id="content-pdf">
+
+    <!-- Upload Card -->
+    <div class="pdf-card">
+      <h2>📤 PDF Document Upload Karein</h2>
+
+      <!-- Drop Zone -->
+      <div class="pdf-drop-zone" id="pdfDropZone">
+        <input type="file" accept="application/pdf" id="pdfFileInput" onchange="handleFileSelect(this.files[0])" />
+        <div class="drop-icon">📄</div>
+        <p>PDF file yahan drag & drop karein</p>
+        <small>ya click karke select karein (sirf PDF • max 10MB)</small>
+      </div>
+
+      <!-- Preview bar -->
+      <div class="pdf-preview-bar" id="pdfPreviewBar">
+        <span class="pdf-icon">📄</span>
+        <div class="pdf-info">
+          <strong id="pdfFileName">—</strong>
+          <span id="pdfFileSize">—</span>
+        </div>
+        <span class="remove-file" onclick="removeSelectedFile()" title="Hatao">✖</span>
+      </div>
+
+      <!-- Meta inputs -->
+      <div class="pdf-meta-grid">
+        <div class="form-group">
+          <label class="form-label">🏷️ Document Title</label>
+          <input class="form-input" id="pdfTitle" placeholder="e.g. Farmer List October 2024" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">📂 Category</label>
+          <select class="form-input" id="pdfCategory">
+            <option value="">-- Category --</option>
+            <option value="Farmer List">Farmer List</option>
+            <option value="Payment Report">Payment Report</option>
+            <option value="Government Order">Government Order</option>
+            <option value="Application Form">Application Form</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div class="upload-progress" id="uploadProgress">
+        <label>Uploading... <span id="uploadPct">0</span>%</label>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+      </div>
+
+      <button class="btn-upload" id="uploadBtn" onclick="uploadPDF()" disabled>
+        📤 Upload Karein
+      </button>
+      <div class="pdf-toast" id="pdfToast"></div>
+    </div>
+
+    <!-- PDF List Card -->
+    <div class="pdf-list-card">
+      <h2>📁 Uploaded Documents</h2>
+      <div class="pdf-list" id="pdfList">
+        <div class="pdf-empty">🔄 Loading...</div>
+      </div>
+    </div>
+
+  </div>
+
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
 import { getDatabase, ref, set, onValue, remove } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js";
+import { getStorage, ref as sRef, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-storage.js";
 
 // ── CREDENTIALS ──
 const ADMIN_USER = "8960947991";
@@ -366,18 +665,164 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
+const storage = getStorage(app);
 let allData = {};
 
+// ── EMAILJS CONFIG ──
+const EJS_PUBLIC_KEY  = 'oxyRIaQ-IoizhZPAG';
+const EJS_SERVICE_ID  = 'service_bol8ldq';
+const EJS_TEMPLATE_ID = 'template_zegeumr';
+const ADMIN_EMAIL     = 'shivamgupta18@zohomail.in';
+emailjs.init({publicKey: EJS_PUBLIC_KEY});
+
+let _otpCode = '';
+let _otpTimer = null;
+
+function generateOtp() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+async function sendAdminOtp() {
+  _otpCode = generateOtp();
+  try {
+    await emailjs.send(EJS_SERVICE_ID, EJS_TEMPLATE_ID, {
+      email:      ADMIN_EMAIL,
+      otp_code:   _otpCode,
+      admin_name: 'Shivam'
+    });
+  } catch(err) {
+    console.error('EmailJS Error:', err);
+  }
+}
+
+function startOtpTimer() {
+  clearInterval(_otpTimer);
+  document.getElementById('resendBtn').disabled = true;
+  let secs = 120;
+  function tick() {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    const cd = document.getElementById('otpCountdown');
+    const tm = document.getElementById('otpTimer');
+    if(cd) cd.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+    if (secs <= 0) {
+      clearInterval(_otpTimer);
+      if(tm) tm.innerHTML = '⏱️ OTP expire ho gaya';
+      if(cd) cd.textContent = '0:00';
+      document.getElementById('resendBtn').disabled = false;
+      return;
+    }
+    secs--;
+  }
+  tick();
+  _otpTimer = setInterval(tick, 1000);
+}
+
+// ── OTP INPUT AUTO-JUMP ──
+const otpIds = ['oi1','oi2','oi3','oi4','oi5','oi6'];
+
+function setupOtpInputs() {
+  otpIds.forEach((id, idx) => {
+    const el = document.getElementById(id);
+
+    el.addEventListener('input', function() {
+      // Only allow digits
+      this.value = this.value.replace(/[^0-9]/g, '');
+      if (this.value.length > 1) this.value = this.value.slice(-1);
+
+      // Update dot
+      document.getElementById('od'+(idx+1)).classList.toggle('active', this.value !== '');
+      this.classList.toggle('filled', this.value !== '');
+
+      // Auto jump to next
+      if (this.value && idx < 5) {
+        document.getElementById(otpIds[idx+1]).focus();
+      }
+
+      // Auto verify if all filled
+      const all = otpIds.map(i => document.getElementById(i).value).join('');
+      if (all.length === 6) verifyAdminOtp();
+    });
+
+    el.addEventListener('keydown', function(e) {
+      if (e.key === 'Backspace' && !this.value && idx > 0) {
+        document.getElementById(otpIds[idx-1]).focus();
+      }
+    });
+
+    // Handle paste
+    el.addEventListener('paste', function(e) {
+      e.preventDefault();
+      const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g,'').slice(0,6);
+      otpIds.forEach((i, k) => {
+        const inp = document.getElementById(i);
+        inp.value = pasted[k] || '';
+        inp.classList.toggle('filled', inp.value !== '');
+        document.getElementById('od'+(k+1)).classList.toggle('active', inp.value !== '');
+      });
+      const last = Math.min(pasted.length, 5);
+      document.getElementById(otpIds[last]).focus();
+      if (pasted.length === 6) setTimeout(verifyAdminOtp, 300);
+    });
+  });
+}
+
+window.verifyAdminOtp = function() {
+  const entered = ['oi1','oi2','oi3','oi4','oi5','oi6'].map(id => document.getElementById(id).value).join('');
+  if (entered.length < 6) { alert('6 digit OTP daalna zaroori hai'); return; }
+  if (entered === _otpCode) {
+    clearInterval(_otpTimer);
+    document.getElementById('otpOverlay').classList.remove('show');
+    document.getElementById('loginOverlay').style.display = 'none';
+    document.getElementById('loggedUser').textContent = ADMIN_USER;
+    failedAttempts = 0;
+    _otpCode = '';
+    startListening();
+  } else {
+    document.getElementById('otpErr').style.display = 'block';
+    otpIds.forEach((id,k) => {
+      const el = document.getElementById(id);
+      el.classList.add('error-shake');
+      setTimeout(() => el.classList.remove('error-shake'), 400);
+      el.value = ''; el.classList.remove('filled');
+      document.getElementById('od'+(k+1)).classList.remove('active');
+    });
+    document.getElementById('oi1').focus();
+  }
+}
+
+window.resendAdminOtp = async function() {
+  document.getElementById('resendBtn').disabled = true;
+  await sendAdminOtp();
+  startOtpTimer();
+}
+
+window.closeOtpOverlay = function() {
+  document.getElementById('otpOverlay').classList.remove('show');
+  clearInterval(_otpTimer);
+  _otpCode = '';
+}
+
 // ── LOGIN ──
-window.doLogin = function() {
+window.doLogin = async function() {
   if (locked) { document.getElementById('loginErr').textContent = '🔒 Account locked! 5 minute baad try karein.'; document.getElementById('loginErr').style.display='block'; return; }
   const user = document.getElementById('userInput').value.trim();
   const pass = document.getElementById('passInput').value;
   if (user === ADMIN_USER && pass === ADMIN_PASS) {
-    document.getElementById('loginOverlay').style.display = 'none';
-    document.getElementById('loggedUser').textContent = user;
+    document.getElementById('loginErr').style.display = 'none';
+    // Reset OTP fields
+    otpIds.forEach((id,k) => {
+      const el = document.getElementById(id);
+      el.value = ''; el.classList.remove('filled','error-shake');
+      document.getElementById('od'+(k+1)).classList.remove('active');
+    });
+    document.getElementById('otpErr').style.display = 'none';
+    await sendAdminOtp();
+    document.getElementById('otpOverlay').classList.add('show');
+    setupOtpInputs();
+    setTimeout(() => document.getElementById('oi1').focus(), 200);
+    startOtpTimer();
     failedAttempts = 0;
-    startListening();
   } else {
     failedAttempts++;
     document.getElementById('loginErr').style.display = 'block';
@@ -546,6 +991,127 @@ window.switchTab = function(tab) {
   document.getElementById('content-'+tab).classList.add('active');
   document.getElementById('tab-'+tab).classList.add('active');
   if (tab === 'records') renderTable();
+  if (tab === 'pdf') loadPDFList();
+}
+
+// ── PDF UPLOAD ──
+let selectedPDFFile = null;
+
+// Drag & Drop
+const dropZone = document.getElementById('pdfDropZone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) handleFileSelect(file);
+});
+
+window.handleFileSelect = function(file) {
+  if (!file) return;
+  if (file.type !== 'application/pdf') { alert('Sirf PDF file allowed hai!'); return; }
+  if (file.size > 10 * 1024 * 1024) { alert('File 10MB se badi hai!'); return; }
+  selectedPDFFile = file;
+  document.getElementById('pdfFileName').textContent = file.name;
+  document.getElementById('pdfFileSize').textContent = (file.size / 1024).toFixed(1) + ' KB';
+  document.getElementById('pdfPreviewBar').classList.add('show');
+  document.getElementById('uploadBtn').disabled = false;
+}
+
+window.removeSelectedFile = function() {
+  selectedPDFFile = null;
+  document.getElementById('pdfFileInput').value = '';
+  document.getElementById('pdfPreviewBar').classList.remove('show');
+  document.getElementById('uploadBtn').disabled = true;
+}
+
+window.uploadPDF = async function() {
+  if (!selectedPDFFile) { alert('Pehle ek PDF file select karein!'); return; }
+  const title = document.getElementById('pdfTitle').value.trim() || selectedPDFFile.name;
+  const category = document.getElementById('pdfCategory').value || 'Other';
+  const timestamp = Date.now();
+  const safeName = timestamp + '_' + selectedPDFFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const storageRef = sRef(storage, 'pdfs/' + safeName);
+  const uploadTask = uploadBytesResumable(storageRef, selectedPDFFile);
+
+  document.getElementById('uploadBtn').disabled = true;
+  document.getElementById('uploadProgress').style.display = 'block';
+
+  uploadTask.on('state_changed',
+    (snap) => {
+      const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
+      document.getElementById('uploadPct').textContent = pct;
+      document.getElementById('progressFill').style.width = pct + '%';
+    },
+    (err) => {
+      document.getElementById('uploadProgress').style.display = 'none';
+      document.getElementById('uploadBtn').disabled = false;
+      alert('Upload failed: ' + err.message);
+    },
+    async () => {
+      const url = await getDownloadURL(uploadTask.snapshot.ref);
+      const pdfMeta = {
+        title, category, url,
+        fileName: selectedPDFFile.name,
+        storagePath: 'pdfs/' + safeName,
+        size: (selectedPDFFile.size / 1024).toFixed(1) + ' KB',
+        uploadedAt: new Date().toLocaleString('hi-IN'),
+        timestamp
+      };
+      const key = 'pdf_' + timestamp;
+      await set(ref(db, 'pdfs/' + key), pdfMeta);
+      document.getElementById('uploadProgress').style.display = 'none';
+      document.getElementById('progressFill').style.width = '0%';
+      showPDFToast('✅ PDF successfully upload ho gaya: ' + title);
+      removeSelectedFile();
+      document.getElementById('pdfTitle').value = '';
+      document.getElementById('pdfCategory').value = '';
+      loadPDFList();
+    }
+  );
+}
+
+function loadPDFList() {
+  onValue(ref(db, 'pdfs'), (snap) => {
+    const data = snap.val() || {};
+    const list = document.getElementById('pdfList');
+    const entries = Object.entries(data).sort((a,b) => (b[1].timestamp||0) - (a[1].timestamp||0));
+    if (entries.length === 0) {
+      list.innerHTML = '<div class="pdf-empty">📭 Abhi koi PDF upload nahi hua</div>';
+      return;
+    }
+    list.innerHTML = entries.map(([key, p]) => `
+      <div class="pdf-item">
+        <span class="pi-icon">📄</span>
+        <div class="pi-info">
+          <strong>${p.title || p.fileName}</strong>
+          <span>${p.uploadedAt || ''} &nbsp;•&nbsp; ${p.size || ''}</span>
+        </div>
+        <span class="pi-tag">${p.category || 'Other'}</span>
+        <div class="pi-actions">
+          <a class="btn-view-pdf" href="${p.url}" target="_blank">👁️ View</a>
+          <button class="btn-del-pdf" onclick="deletePDF('${key}', '${p.storagePath}')">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  }, { onlyOnce: true });
+}
+
+window.deletePDF = async function(key, path) {
+  if (!confirm('Yeh PDF delete karein?')) return;
+  try {
+    const fileRef = sRef(storage, path);
+    await deleteObject(fileRef);
+  } catch(e) { /* file already gone */ }
+  await remove(ref(db, 'pdfs/' + key));
+  showPDFToast('🗑️ PDF delete ho gaya!');
+  loadPDFList();
+}
+
+function showPDFToast(msg) {
+  const t = document.getElementById('pdfToast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3500);
 }
 </script>
 </body>
